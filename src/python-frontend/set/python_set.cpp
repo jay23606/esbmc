@@ -123,12 +123,17 @@ exprt python_set::get()
     if (elements.count(elem))
       continue;
 
+    // 1, 1.0 and True are one element: a number of another type than the
+    // elements before it is added by value.
+    if (
+      !elements.empty() &&
+      list_helper.may_equal_other_number_type(elem, build_symbol(set_symbol)))
+      converter_.add_instruction(list_helper.build_set_membership_call(
+        set_symbol, set_value_, elem, "add"));
+    else
+      converter_.add_instruction(
+        list_helper.build_push_list_call(set_symbol, set_value_, elem));
     elements.insert(elem);
-
-    // Use list push functionality
-    exprt set_push_func_call =
-      list_helper.build_push_list_call(set_symbol, set_value_, elem);
-    converter_.add_instruction(set_push_func_call);
 
     // Track type information
     converter_.get_element_type_registry().record(
